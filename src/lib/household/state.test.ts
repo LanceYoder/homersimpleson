@@ -169,3 +169,31 @@ describe("householdState", () => {
     expect(week[1].dinner.kind).toBe("out");
   });
 });
+
+describe("dinner deduced from card charges", () => {
+  const charge = { id: "c1", day: dateKey(day), merchant: "Lupa", amount: 72.5, account: "Chase" };
+
+  it("a dinner charge means you ate out, and the planned meal needs a new night", () => {
+    const d = dinnerFor(day, { ...base, diningCharges: [charge] });
+    expect(d.kind).toBe("ateOut");
+    if (d.kind === "ateOut") {
+      expect(d.charge.merchant).toBe("Lupa");
+      expect(d.skipped?.title).toBe("Lemon chicken");
+    }
+  });
+
+  it("a lunch-sized charge with no time changes nothing", () => {
+    expect(dinnerFor(day, { ...base, diningCharges: [{ ...charge, amount: 14 }] }).kind).toBe("cook");
+  });
+
+  it("a charge on another day changes nothing", () => {
+    expect(dinnerFor(day, { ...base, diningCharges: [{ ...charge, day: "2026-11-10" }] }).kind).toBe("cook");
+  });
+
+  it("the calendar still wins when it already says out or hosting", () => {
+    const out = { ...base, events: [event("Dinner at Lupa", [19, 0], [21, 0])], diningCharges: [charge] };
+    expect(dinnerFor(day, out).kind).toBe("out");
+    const hosting = { ...base, events: [event("Hosting Sam", [18, 30], [21, 0])], diningCharges: [charge] };
+    expect(dinnerFor(day, hosting).kind).toBe("hosting");
+  });
+});

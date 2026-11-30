@@ -52,3 +52,6 @@ __pycache__/
 
 # Claude Code worktrees
 /.claude/worktrees/
+
+# private notes and account recovery codes: never commit
+/private/

@@ -52,7 +52,12 @@ function NightRow({ night, today, stored }: { night: DayDinner; today: boolean; 
   const [pending, startTransition] = useTransition();
   const planned = stored.mealPlan.find((m) => m.date === key)?.recipeId ?? "";
   const label = today ? "Today" : day.toLocaleDateString([], { weekday: "long", day: "numeric" });
-  const away = dinner.kind === "out" || dinner.kind === "hosting" ? dinner.event.title : null;
+  const away =
+    dinner.kind === "out" || dinner.kind === "hosting"
+      ? dinner.event.title
+      : dinner.kind === "ateOut"
+        ? `${dinner.charge.merchant} (from a card charge)`
+        : null;
 
   return (
     <li className="py-3 first:pt-0 last:pb-0">

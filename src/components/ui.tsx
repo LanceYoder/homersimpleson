@@ -1,5 +1,8 @@
 import type { Dinner } from "@/lib/household/state";
 
+export const money = (n: number) =>
+  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
 export const time = (d: Date | string) =>
   new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase();
 
@@ -38,6 +41,7 @@ export function Card({ lead, label, children }: { lead?: boolean; label: string;
 
 export function dinnerTag(d: Dinner): string | null {
   if (d.kind === "out") return "Out";
+  if (d.kind === "ateOut") return "Ate out";
   if (d.kind === "hosting") return "Hosting";
   if (d.kind === "cook" && d.squeezedBy) return "Late start";
   if (d.kind === "cook" && d.recipe.effort === "quick") return "Quick";

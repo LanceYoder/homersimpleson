@@ -33,12 +33,29 @@ export type GroceryItem = {
   done: boolean;
 };
 
+/** A restaurant or fast-food card charge, from the bank feed. */
+export type DiningCharge = {
+  id: string;
+  /** Local day of purchase, YYYY-MM-DD. */
+  day: string;
+  merchant: string;
+  /** Dollars; positive is money spent, negative a refund. */
+  amount: number;
+  /** Purchase time (ISO), when the bank reports one. */
+  at?: string;
+  account: string;
+};
+
 /** What the app keeps in its own database. */
-export type StoredData = Pick<HouseholdData, "recipes" | "mealPlan" | "groceries">;
+export type StoredData = Pick<HouseholdData, "recipes" | "mealPlan" | "groceries"> & {
+  diningCharges: DiningCharge[];
+};
 
 export type HouseholdData = {
   events: CalendarEvent[];
   recipes: Recipe[];
   mealPlan: PlannedMeal[];
   groceries: GroceryItem[];
+  /** Recent restaurant charges; absent until a bank is connected. */
+  diningCharges?: DiningCharge[];
 };

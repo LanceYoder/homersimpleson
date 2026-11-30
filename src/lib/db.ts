@@ -10,6 +10,8 @@ export type Db = {
   query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]>;
   /** Runs several statements with no parameters. */
   exec(text: string): Promise<void>;
+  /** Runs the given queries on one connection, all or nothing. */
+  transaction<T>(work: (tx: Pick<Db, "query">) => Promise<T>): Promise<T>;
 };
 
 const QUERY_TIMEOUT_MS = 10_000;
@@ -67,6 +69,12 @@ async function connect(): Promise<Db> {
     conn = {
       query: (text, params = []) => guarded(sql.unsafe(text, params as never[]).then((rows) => rows as never)),
       exec: (text) => guarded(sql.unsafe(text).then(() => undefined)),
+      transaction: (work) =>
+        guarded(
+          sql.begin((tx) =>
+            work({ query: async (text, params = []) => (await tx.unsafe(text, params as never[])) as never }),
+          ) as Promise<never>,
+        ),
     };
   } else {
     const { PGlite } = await import("@electric-sql/pglite");
@@ -78,6 +86,8 @@ async function connect(): Promise<Db> {
       exec: async (text) => {
         await lite.exec(text);
       },
+      transaction: (work) =>
+        lite.transaction((tx) => work({ query: async (text, params = []) => (await tx.query(text, params)).rows as never })),
     };
   }
 

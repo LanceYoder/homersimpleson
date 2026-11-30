@@ -1,4 +1,5 @@
-import type { CalendarEvent, HouseholdData, Recipe } from "./types";
+import { dinnerChargeOn } from "./dining";
+import type { CalendarEvent, DiningCharge, HouseholdData, Recipe } from "./types";
 
 /**
  * The household state: plain rules that turn the clock and the calendar into
@@ -25,6 +26,8 @@ export type Dinner =
   | { kind: "cook"; recipe: Recipe; startBy: Date; squeezedBy?: CalendarEvent }
   | { kind: "out"; event: CalendarEvent; skipped?: Recipe }
   | { kind: "hosting"; event: CalendarEvent; recipe?: Recipe }
+  /** No calendar event, but a card charge says you ate out. */
+  | { kind: "ateOut"; charge: DiningCharge; skipped?: Recipe }
   | { kind: "unplanned"; squeezedBy?: CalendarEvent };
 
 export type Focus = "dinner" | "groceries" | "today";
@@ -82,6 +85,8 @@ export function eventsOn(day: Date, events: CalendarEvent[]): CalendarEvent[] {
  *   flags that whoever cooks may be starting late.
  * - One-day all-day events are markers and are ignored; an all-day event
  *   spanning several days (a trip) counts for each of its evenings.
+ * - With no event saying so, a restaurant charge that reads as dinner (see
+ *   dining.ts) means you ate out, whatever was planned.
  */
 export function dinnerFor(day: Date, data: HouseholdData): Dinner {
   const spansDays = (e: CalendarEvent) => +new Date(e.end) - +new Date(e.start) > DAY_MS;
@@ -103,6 +108,9 @@ export function dinnerFor(day: Date, data: HouseholdData): Dinner {
     (e) => !isHosting(e) && MEAL_TITLE.test(e.title) && overlaps(e, coreTo, atMinutes(day, LATE_END_MIN)),
   );
   if (lateMeal) return { kind: "out", event: lateMeal, skipped: recipe };
+
+  const charge = dinnerChargeOn(dateKey(day), data.diningCharges ?? []);
+  if (charge) return { kind: "ateOut", charge, skipped: recipe };
 
   const lateFrom = atMinutes(day, LATE_START_MIN);
   if (!recipe) return { kind: "unplanned", squeezedBy: relevant.find((e) => overlaps(e, lateFrom, coreTo)) };

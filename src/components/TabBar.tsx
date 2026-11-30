@@ -7,6 +7,7 @@ const TABS = [
   { href: "/", label: "Home" },
   { href: "/meals", label: "Meals" },
   { href: "/groceries", label: "Groceries" },
+  { href: "/money", label: "Money" },
 ];
 
 export function TabBar() {

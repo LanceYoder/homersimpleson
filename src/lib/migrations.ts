@@ -59,4 +59,53 @@ export const migrations: Array<{ name: string; sql: string }> = [
       alter table keepalive enable row level security;
     `,
   },
+  {
+    // Bank connections through Plaid. access_token is stored encrypted
+    // (src/lib/plaid/crypto.ts); cursor is where the next sync resumes.
+    name: "0004_bank_feed",
+    sql: `
+      create table bank_items (
+        item_id text primary key,
+        access_token text not null,
+        institution text not null,
+        cursor text,
+        last_synced_at timestamptz,
+        last_error text,
+        created_at timestamptz not null default now()
+      );
+
+      create table bank_accounts (
+        account_id text primary key,
+        item_id text not null references bank_items (item_id) on delete cascade,
+        name text not null,
+        mask text,
+        type text,
+        subtype text,
+        balance_current numeric(14, 2),
+        balance_available numeric(14, 2),
+        balance_limit numeric(14, 2),
+        updated_at timestamptz not null default now()
+      );
+
+      create table bank_transactions (
+        transaction_id text primary key,
+        account_id text not null references bank_accounts (account_id) on delete cascade,
+        -- Day of purchase (the authorized date when given, else the posted date).
+        day date not null,
+        at timestamptz,
+        name text not null,
+        merchant text,
+        amount numeric(14, 2) not null,
+        pending boolean not null default false,
+        category text,
+        category_detail text,
+        logo_url text
+      );
+      create index bank_transactions_day on bank_transactions (day desc);
+
+      alter table bank_items enable row level security;
+      alter table bank_accounts enable row level security;
+      alter table bank_transactions enable row level security;
+    `,
+  },
 ];

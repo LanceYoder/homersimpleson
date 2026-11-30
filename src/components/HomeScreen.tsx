@@ -6,7 +6,7 @@ import { dateKey, startOfDay, type DayDinner, type Dinner, type Focus } from "@/
 import type { CalendarEvent, GroceryItem, StoredData } from "@/lib/household/types";
 import { useHousehold } from "@/lib/useHousehold";
 import { GroceryChecklist, useGroceryTicks } from "./GroceryChecklist";
-import { Card, dinnerTag, formatMinutes, Screen, Tag, time } from "./ui";
+import { Card, dinnerTag, formatMinutes, money, Screen, Tag, time } from "./ui";
 
 const ORDER: Record<Focus, Array<"dinner" | "groceries" | "today">> = {
   dinner: ["dinner", "today", "groceries"],
@@ -86,6 +86,19 @@ function DinnerCard({ dinner, now, lead }: { dinner: Dinner; now: Date; lead: bo
         <p className={sub}>
           {time(dinner.event.start)}
           {dinner.event.location ? ` · ${dinner.event.location}` : ""}
+        </p>
+        {dinner.skipped && <p className={sub}>{dinner.skipped.title} needs a new night.</p>}
+      </Card>
+    );
+  }
+  if (dinner.kind === "ateOut") {
+    const { charge } = dinner;
+    return (
+      <Card lead={lead} label="Dinner tonight">
+        <p className={title}>Looks like you ate out: {charge.merchant}</p>
+        <p className={sub}>
+          From a {money(charge.amount)} charge on {charge.account}
+          {charge.at ? ` at ${time(charge.at)}` : ""}.
         </p>
         {dinner.skipped && <p className={sub}>{dinner.skipped.title} needs a new night.</p>}
       </Card>
@@ -224,6 +237,7 @@ function WeekCard({ week }: { week: DayDinner[] }) {
 function weekText(d: Dinner): string {
   if (d.kind === "cook") return d.recipe.title;
   if (d.kind === "out") return d.event.title;
+  if (d.kind === "ateOut") return d.charge.merchant;
   if (d.kind === "hosting") return d.recipe?.title ?? d.event.title;
   return "Nothing planned";
 }
