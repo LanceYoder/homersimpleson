@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { requireSignIn } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { AISLES, guessAisle } from "@/lib/household/aisles";
+import { guessAisle } from "@/lib/household/aisles";
 
 // Every action checks the sign-in itself: these are reachable by anyone who
 // can send a request, whatever the pages show.
@@ -27,9 +27,8 @@ export async function addGrocery(formData: FormData) {
   await requireSignIn();
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
   if (!name) return;
-  const picked = String(formData.get("aisle") ?? "");
-  const aisle = (AISLES as readonly string[]).includes(picked) ? picked : guessAisle(name);
-  await (await db()).query("insert into grocery_items (name, aisle) values ($1, $2)", [name, aisle]);
+  // The aisle is always worked out from the name; nobody picks it by hand.
+  await (await db()).query("insert into grocery_items (name, aisle) values ($1, $2)", [name, guessAisle(name)]);
   refresh();
 }
 

@@ -2,7 +2,6 @@
 
 import { useRef, useState, useTransition } from "react";
 import { addGrocery, addIngredientsFor, clearTickedGroceries } from "@/app/actions";
-import { AISLES } from "@/lib/household/aisles";
 import { dateKey } from "@/lib/household/state";
 import type { StoredData } from "@/lib/household/types";
 import { useHousehold } from "@/lib/useHousehold";
@@ -44,16 +43,9 @@ export function GroceriesScreen({ stored }: { stored: StoredData }) {
             await addGrocery(data);
             form.current?.reset();
           }}
-          className="flex flex-col gap-2"
-        >
-          <input name="name" required maxLength={80} placeholder="Milk" aria-label="Item" autoComplete="off" className={field} />
+          >
           <div className="flex gap-2">
-            <select name="aisle" aria-label="Aisle" defaultValue="" className={field}>
-              <option value="">Aisle: guess for me</option>
-              {AISLES.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
+            <input name="name" required maxLength={80} placeholder="Milk" aria-label="Item" autoComplete="off" className={field} />
             <button className={`${button} shrink-0`}>Add</button>
           </div>
         </form>
