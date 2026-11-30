@@ -47,4 +47,16 @@ export const migrations: Array<{ name: string; sql: string }> = [
       alter table sign_in_attempts enable row level security;
     `,
   },
+  {
+    // One row touched daily by /api/keepalive so the free plan never pauses.
+    name: "0003_keepalive",
+    sql: `
+      create table keepalive (
+        id integer primary key check (id = 1),
+        pinged_at timestamptz not null default now()
+      );
+      insert into keepalive (id) values (1);
+      alter table keepalive enable row level security;
+    `,
+  },
 ];

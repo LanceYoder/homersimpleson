@@ -20,7 +20,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except build output and the icons and manifest a phone fetches
-  // when the app is added to the home screen.
-  matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|svg|ico|webmanifest)$).*)"],
+  // Everything except the daily keep-alive, build output, and the icons and
+  // manifest a phone fetches when the app is added to the home screen.
+  matcher: ["/((?!api/keepalive|_next/static|_next/image|.*\\.(?:png|svg|ico|webmanifest)$).*)"],
 };
